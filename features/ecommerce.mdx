@@ -1,0 +1,136 @@
+---
+title: "E-Commerce"
+description: "Manage your cinema merchandise store, orders, and payments"
+keywords: ["shop", "products", "cart", "panier", "order", "commande", "payment", "PayPal", "Stripe", "inventory"]
+---
+
+Rakcha includes a full merchandise store where cinema managers can sell products — from branded merchandise to concessions — directly through the platform. Orders flow from cart through payment to delivery tracking.
+
+<CardGroup cols={2}>
+  <Card title="Product catalog" icon="box">
+    Create products with names, prices, descriptions, images, and stock quantities, organised by category.
+  </Card>
+  <Card title="Shopping cart" icon="shopping-cart">
+    Clients add items, adjust quantities, and remove products before proceeding to checkout.
+  </Card>
+  <Card title="Payment processing" icon="credit-card">
+    Checkout via PayPal. Orders are confirmed automatically once payment completes.
+  </Card>
+  <Card title="Order lifecycle" icon="package">
+    Orders progress from `en cours` (pending) through to `payé` (paid) with full history tracking.
+  </Card>
+</CardGroup>
+
+## Product catalog management
+
+### Adding a product
+
+<Steps>
+  <Step title="Open the product dashboard">
+    Navigate to **Back Office → Products**. The table shows all products with inline edit controls.
+  </Step>
+  <Step title="Fill in product details">
+    Click **Add Product** and complete the form:
+
+    | Field | Rules |
+    |---|---|
+    | **Name** | Maximum 50 characters, required |
+    | **Price** | Positive integer, required |
+    | **Description** | 20 – 100 characters, required |
+    | **Quantity in stock** | Zero or positive integer, required |
+    | **Category** | Selected from the product category list |
+    | **Image** | Uploaded to `/img/produit/` |
+  </Step>
+  <Step title="Save the product">
+    Submit the form. The product appears immediately in the public store listing.
+  </Step>
+</Steps>
+
+### Editing and deleting products
+
+- **Edit** — update any field including replacing the product image. Stock level changes take effect immediately.
+- **Delete** — removes the product record. Products that are currently in a customer's cart cannot be soft-deleted; clear associated cart items first.
+
+### Price filtering
+
+The public store provides a price-range filter. Clients slide a range control to show only products within their budget. The filter queries the catalog in real time without reloading the page.
+
+## Shopping cart workflow
+
+<Steps>
+  <Step title="Browse the store">
+    Clients visit the product listing at `/produit/listeproduit`. Products are grouped by category, and a count per category is displayed for quick navigation.
+  </Step>
+  <Step title="Add to cart">
+    On a product's detail page, the client enters a quantity and clicks **Add to Cart**. Rakcha checks stock before adding:
+
+    - If the requested quantity plus the quantity already in the cart exceeds the available stock, an error flash message is shown and the item is not added.
+    - If the product is already in the cart, the quantity is incremented rather than creating a duplicate entry.
+  </Step>
+  <Step title="View and update the cart">
+    The cart page (`/listepanier`) lists all items with their quantities and individual prices.
+
+    - **Change quantity** — the cart sends an inline update; Rakcha validates the new quantity against current stock before accepting it.
+    - **Remove an item** — clicking remove deletes that cart line immediately.
+  </Step>
+  <Step title="Calculate the total">
+    Selecting items for checkout triggers a total calculation based on item price × quantity for each selected product. The total is shown before the client confirms the order.
+  </Step>
+</Steps>
+
+<Note>
+  Stock is not reserved at the cart stage. Items are deducted from inventory only when an order is created at checkout.
+</Note>
+
+## Checkout and payment processing
+
+<Steps>
+  <Step title="Proceed to checkout">
+    From the cart, the client selects the items they want to purchase and clicks **Checkout**. This creates a new order record with status `en cours` and deducts the purchased quantities from each product's stock.
+  </Step>
+  <Step title="Enter shipping details">
+    The checkout form collects the delivery address and any additional order information before payment.
+  </Step>
+  <Step title="Pay with PayPal">
+    The client is redirected to PayPal to authorise payment. Rakcha passes the order total and a return URL.
+
+    - **On success** — PayPal redirects back to the platform. Rakcha completes the purchase and updates the order status to `payé`.
+    - **On cancellation** — the client is returned to an error page and the order remains in `en cours`. The client can retry payment.
+  </Step>
+  <Step title="Payment confirmation">
+    After a successful transaction, the client sees a payment success page. The order record is updated with the PayPal transaction ID.
+  </Step>
+</Steps>
+
+<Warning>
+  PayPal is configured in test (sandbox) mode by default. Switch `testMode` to `false` and supply live credentials in your `.env` file before going to production.
+</Warning>
+
+## Order management lifecycle
+
+Orders move through the following statuses:
+
+| Status | Meaning |
+|---|---|
+| `en cours` | Order created, awaiting payment |
+| `payé` | Payment confirmed by PayPal |
+
+Admins and managers can view and edit individual orders from the order management section. The edit form allows manual status updates for cases such as refunds or fulfilment corrections.
+
+### Order items
+
+Each order stores a list of `CommandeItem` records, one per product line. Each item captures:
+
+- The linked product
+- The quantity ordered at time of purchase
+
+This ensures the order history remains accurate even if the product is later edited or deleted.
+
+## Inventory tracking
+
+Stock levels are managed per product via the `quantiteP` field. Inventory is updated at two points:
+
+1. **When an order is created** — the quantity ordered is deducted from stock for each product in the cart.
+2. **In the cart** — add-to-cart and quantity-update operations check available stock in real time and reject requests that would exceed it.
+
+Admins can adjust stock levels at any time by editing the product's quantity field directly from the product dashboard.

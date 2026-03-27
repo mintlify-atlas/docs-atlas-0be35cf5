@@ -1,0 +1,100 @@
+---
+title: "Users"
+description: "API endpoints for user authentication"
+---
+
+The users endpoint handles authentication. Submit your credentials to receive a JWT token that authorizes access to the rest of the API.
+
+## User roles
+
+Every Rakcha account is assigned one of three roles:
+
+| Role | Description |
+|------|-------------|
+| `client` | A regular end user who can browse content and purchase products. |
+| `admin` | A platform administrator with full access to manage users, cinemas, films, series, and products. |
+| `cinema_manager` | A cinema owner or manager responsible for managing their own cinema listings and schedules. |
+
+## Authenticate a user
+
+```
+POST /api/users/auth
+```
+
+Validates credentials and returns a signed JWT token along with the authenticated user object.
+
+### Request body
+
+<ParamField body="email" type="string" required>
+  The email address associated with the user's account. Must be a valid email format.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  The user's account password.
+</ParamField>
+
+### Response — 200 OK
+
+<ResponseField name="token" type="string" required>
+  A signed JWT bearer token. Include this value in the `Authorization: Bearer <token>` header on all subsequent requests.
+</ResponseField>
+
+<ResponseField name="user" type="object" required>
+  The authenticated user object.
+  <Expandable title="user properties">
+    <ResponseField name="id" type="integer">
+      Unique numeric identifier for the user.
+    </ResponseField>
+    <ResponseField name="email" type="string">
+      The email address of the authenticated user.
+    </ResponseField>
+    <ResponseField name="role" type="string">
+      The user's role. One of `client`, `admin`, or `cinema_manager`.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Response — 401 Unauthorized
+
+Returned when the email or password is incorrect.
+
+<ResponseField name="message" type="string">
+  A human-readable error message describing the authentication failure.
+</ResponseField>
+
+### Example request
+
+```bash
+curl --request POST \
+  --url https://rakcha.example.com/api/users/auth \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "email": "manager@rakcha.example.com",
+    "password": "s3cur3P@ssword"
+  }'
+```
+
+### Example response — 200 OK
+
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjcsImVtYWlsIjoibWFuYWdlckByYWtjaGEuZXhhbXBsZS5jb20iLCJyb2xlIjoiY2luZW1hX21hbmFnZXIiLCJpYXQiOjE3MTE1MjgwMDB9.xyz789",
+  "user": {
+    "id": 7,
+    "email": "manager@rakcha.example.com",
+    "role": "cinema_manager"
+  }
+}
+```
+
+### Example response — 401 Unauthorized
+
+```json
+{
+  "message": "Invalid credentials."
+}
+```
+
+<Warning>
+  Passwords are transmitted over HTTPS and are never returned in any API response. Always store tokens securely and never expose them in client-side code or logs.
+</Warning>

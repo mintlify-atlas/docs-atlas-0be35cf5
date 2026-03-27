@@ -1,80 +1,205 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quick Start"
+description: "Get Rakcha running on your platform in minutes"
 ---
 
-## Get started in three steps
+## Prerequisites
 
-Get your documentation site running locally and make your first customization.
+Before you begin, make sure you have the following installed. Not all are required depending on which platform you want to run.
 
-### Step 1: Set up your local environment
-
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+| Tool | Version | Required for |
+|---|---|---|
+| Java | 21+ | Desktop |
+| Flutter SDK | Latest | Mobile |
+| PHP | 8.2+ | Web / Docker |
+| Node.js | 18+ | Web / Docker |
+| Docker | Latest | Docker setup |
+| Git | Any | All |
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+If you only want to run one platform, you only need the tools for that platform. Docker is the fastest path to a fully working environment.
 </Note>
+
+## Set up Rakcha
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/aliammari1/rakcha.git
+    cd rakcha
+    ```
+  </Step>
+
+  <Step title="Choose your setup path">
+    Select the platform you want to run:
+
+    <Tabs>
+      <Tab title="Docker (recommended)">
+        Docker brings up the full web application stack — PHP, MySQL, and all services — with a single command. No local PHP or Composer installation required.
+
+        ```bash
+        docker-compose -f apps/web/compose.yaml up -d
+        ```
+
+        Once the containers start, the application is available at `http://localhost`.
+
+        <Tip>
+          Use Docker for the quickest end-to-end setup. The Compose file configures the database and all service dependencies automatically.
+        </Tip>
+      </Tab>
+
+      <Tab title="Web only">
+        Runs the Symfony web application locally using the Symfony CLI dev server.
+
+        ```bash
+        cd apps/web
+        composer install && npm install
+        ```
+
+        Then start the development server:
+
+        ```bash
+        symfony server:start
+        ```
+
+        The application is available at `http://localhost:8000`.
+
+        <Note>
+          The [Symfony CLI](https://symfony.com/download) must be installed before running `symfony server:start`.
+        </Note>
+      </Tab>
+
+      <Tab title="Desktop only">
+        Builds and launches the JavaFX desktop application using Maven.
+
+        ```bash
+        cd apps/desktop
+        mvn clean install -DskipTests
+        ```
+
+        Then run the application:
+
+        ```bash
+        mvn javafx:run
+        ```
+      </Tab>
+
+      <Tab title="Mobile only">
+        Installs Flutter dependencies and launches the mobile app on a connected device or emulator.
+
+        ```bash
+        cd apps/mobile
+        flutter pub get
+        ```
+
+        Then run the application:
+
+        ```bash
+        flutter run
+        ```
+
+        <Note>
+          A connected device or running emulator is required. Run `flutter devices` to list available targets.
+        </Note>
+      </Tab>
+    </Tabs>
+  </Step>
+
+  <Step title="Configure environment variables">
+    The web application requires a `.env` file. Copy the example and edit it with your values:
+
+    ```bash
+    cd apps/web
+    cp .env.example .env
+    ```
+
+    Open `.env` and configure the following key variables:
+
+    ```env
+    # Application
+    APP_ENV=dev
+    APP_SECRET=your_secret_here
+
+    # Database — MySQL connection string
+    DATABASE_URL="mysql://root@127.0.0.1:3306/rakcha?serverVersion=8.0.32&charset=utf8mb4"
+
+    # Google OAuth
+    GOOGLE_ID=your_google_client_id
+    GOOGLE_SECRET=your_google_client_secret
+    GOOGLE_CLIENT_ID=your_google_client_id
+    GOOGLE_CLIENT_SECRET=your_google_client_secret
+    GOOGLE_API_KEY=your_google_api_key
+
+    # Microsoft OAuth
+    MICROSOFT_LIVE_ID=your_microsoft_client_id
+    MICROSOFT_LIVE_SECRET=your_microsoft_client_secret
+
+    # Stripe payments
+    STRIPE_KEY=pk_test_...
+    STRIPE_SECRET_KEY=sk_test_...
+
+    # PayPal payments
+    PAYPAL_CLIENT_ID=your_paypal_client_id
+    PAYPAL_SECRET_KEY=your_paypal_secret
+    PAYPAL_CURRENCY=USD
+
+    # YouTube (trailer embeds)
+    YOUTUBE_API_KEY=your_youtube_api_key
+
+    # Meilisearch (full-text search)
+    MEILISEARCH_URL=http://127.0.0.1:7700
+    MEILISEARCH_API_KEY=your_meilisearch_key
+    ```
+
+    <Warning>
+      Never commit `.env` to version control. It contains secrets. The `.env.example` file is the only committed reference.
+    </Warning>
+  </Step>
+
+  <Step title="Run database migrations">
+    Apply all pending Doctrine migrations to create the database schema:
+
+    ```bash
+    cd apps/web
+    php bin/console doctrine:migrations:migrate --no-interaction
+    ```
+
+    <Note>
+      When using Docker, run this command inside the web container: `docker-compose -f apps/web/compose.yaml exec web php bin/console doctrine:migrations:migrate --no-interaction`
+    </Note>
+  </Step>
+
+  <Step title="Access the running application">
+    Once setup is complete, open the application in your browser:
+
+    <Tabs>
+      <Tab title="Docker">
+        ```
+        http://localhost
+        ```
+      </Tab>
+      <Tab title="Web (Symfony CLI)">
+        ```
+        http://localhost:8000
+        ```
+      </Tab>
+      <Tab title="Desktop">
+        The JavaFX window opens automatically after `mvn javafx:run` completes.
+      </Tab>
+      <Tab title="Mobile">
+        The app launches on your connected device or emulator.
+      </Tab>
+    </Tabs>
+  </Step>
+</Steps>
+
+## Install dependencies for all platforms at once
+
+To install all dependencies in one step using the [Task](https://taskfile.dev) runner:
+
+```bash
+npm install -g @go-task/cli
+task setup
+```
+
+This runs `web:install`, `mobile:get`, and `desktop:build` in sequence.

@@ -1,0 +1,202 @@
+---
+title: "Web Application"
+description: "The Symfony-based web platform for browser access to Rakcha"
+---
+
+The web application is the browser-based interface to Rakcha, built on **Symfony 6.4** with **PHP 8.1+**. It covers cinema management, a film and series catalog, an e-commerce storefront, and full user administration — all rendered with **Twig 3** templates and styled with **Bootstrap 5**.
+
+## Prerequisites
+
+- PHP 8.1+ with extensions: `ctype`, `curl`, `gd`, `iconv`, OpenSSL, PDO, Mbstring, XML
+- Composer 2.0+
+- Node.js 18+ and npm
+- MySQL 8.0+ or PostgreSQL 13+
+- Redis 6.0+ (recommended for caching and sessions)
+- Symfony CLI (for the dev server)
+
+## Installation
+
+<Steps>
+  <Step title="Install PHP and Node dependencies">
+    ```bash
+    cd apps/web
+    composer install
+    npm install
+    ```
+  </Step>
+
+  <Step title="Configure environment variables">
+    Copy the example file and fill in your credentials:
+
+    ```bash
+    cp .env.example .env
+    ```
+
+    Key variables to set in `.env`:
+
+    ```env
+    APP_ENV=dev
+    APP_SECRET=your-secret-key-here
+    DATABASE_URL="mysql://root@127.0.0.1:3306/rakcha?serverVersion=8.0.32&charset=utf8mb4"
+    MAILER_DSN=smtp://localhost:1025
+    GOOGLE_ID=your-google-client-id
+    GOOGLE_SECRET=your-google-client-secret
+    MICROSOFT_LIVE_ID=your-microsoft-client-id
+    MICROSOFT_LIVE_SECRET=your-microsoft-client-secret
+    STRIPE_KEY=pk_test_...
+    STRIPE_SECRET_KEY=sk_test_...
+    PAYPAL_CLIENT_ID=your-paypal-client-id
+    PAYPAL_SECRET_KEY=your-paypal-secret
+    YOUTUBE_API_KEY=your-youtube-api-key
+    ```
+
+    See [Environment Setup](/deployment/environment-setup) for the full list of available variables.
+  </Step>
+
+  <Step title="Set up the database">
+    ```bash
+    php bin/console doctrine:database:create
+    php bin/console doctrine:migrations:migrate --no-interaction
+    ```
+  </Step>
+
+  <Step title="Build frontend assets">
+    <CodeGroup>
+
+    ```bash development
+    npm run dev
+    ```
+
+    ```bash production
+    npm run build
+    ```
+
+    </CodeGroup>
+  </Step>
+
+  <Step title="Start the development server">
+    <CodeGroup>
+
+    ```bash symfony-cli
+    symfony server:start -d
+    ```
+
+    ```bash php-builtin
+    php -S localhost:8000 -t public/
+    ```
+
+    </CodeGroup>
+
+    The application is available at `http://localhost:8000`.
+  </Step>
+</Steps>
+
+## Docker setup
+
+A `compose.yaml` file is included in `apps/web`:
+
+```bash
+docker-compose -f apps/web/compose.yaml up -d
+docker-compose -f apps/web/compose.yaml exec web composer install
+docker-compose -f apps/web/compose.yaml exec web php bin/console doctrine:migrations:migrate --no-interaction
+docker-compose -f apps/web/compose.yaml exec web npm run build
+```
+
+## Database migrations
+
+Run pending migrations against the configured database:
+
+```bash
+php bin/console doctrine:migrations:migrate --no-interaction
+```
+
+This is equivalent to the Taskfile task `task web:migrate`.
+
+## Key feature areas
+
+The source code under `src/Controller/` is organized into the following modules:
+
+| Module | Controllers | Description |
+|--------|-------------|-------------|
+| `Cinema/` | Cinemas, theaters, sessions | Manage venues, halls, showtimes, and seat reservations |
+| `Film/` | Films, actors, categories | Film catalog with IMDB import, trailers, and reviews |
+| `User/` | Auth, profiles, 2FA | Registration, OAuth (Google, Microsoft), TOTP two-factor auth |
+| `Shop/` | Products, orders, payments | E-commerce with Stripe and PayPal checkout |
+| `Admin/` | Dashboard, reports | Admin panel with analytics and user management |
+| `Api/` | REST endpoints | JSON API consumed by the mobile and desktop apps |
+
+<Note>
+  OAuth credentials for Google and Microsoft, and payment keys for Stripe and PayPal, must be configured in `.env` before the corresponding features will work.
+</Note>
+
+## Running tests
+
+<CodeGroup>
+
+```bash all-tests
+php bin/phpunit
+```
+
+```bash controller-tests
+php bin/phpunit tests/Controller/
+```
+
+```bash service-tests
+php bin/phpunit tests/Service/
+```
+
+```bash with-coverage
+php bin/phpunit --coverage-html coverage/
+```
+
+</CodeGroup>
+
+Test categories:
+
+- **Unit** — individual services and entities
+- **Integration** — database and service wiring
+- **Functional** — full HTTP request/response cycle
+- **API** — REST endpoint contracts
+- **Security** — authentication and authorization flows
+
+## Building frontend assets
+
+<Tabs>
+  <Tab title="Development">
+    ```bash
+    npm run dev
+    ```
+    Builds unminified assets with source maps.
+  </Tab>
+  <Tab title="Watch mode">
+    ```bash
+    npm run watch
+    ```
+    Rebuilds automatically when source files change.
+  </Tab>
+  <Tab title="Production">
+    ```bash
+    npm run build
+    ```
+    Produces minified, cache-busted bundles in `public/build/`.
+  </Tab>
+</Tabs>
+
+## Technology stack
+
+| Layer | Technology |
+|-------|------------|
+| Framework | Symfony 6.4 (LTS) |
+| Language | PHP 8.1+ |
+| ORM | Doctrine ORM 2.16 / DBAL 3 |
+| Templates | Twig 3 |
+| UI framework | Bootstrap 5 |
+| Asset bundler | Webpack Encore |
+| JavaScript | Stimulus + Turbo |
+| Database | MySQL 8 / PostgreSQL 13 |
+| Cache / sessions | Redis 6 |
+| Payments | Stripe, PayPal |
+| Auth (OAuth) | Google, Microsoft |
+| 2FA | TOTP via scheb/2fa-bundle |
+| SMS | Twilio SDK |
+| Testing | PHPUnit |

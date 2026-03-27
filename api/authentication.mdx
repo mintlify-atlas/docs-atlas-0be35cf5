@@ -1,0 +1,102 @@
+---
+title: "Authentication"
+description: "How to authenticate with the Rakcha API"
+---
+
+The Rakcha API uses JWT bearer tokens for authentication. To access protected endpoints, you must first obtain a token by submitting your credentials to the authentication endpoint. The token is then passed in the `Authorization` header on every subsequent request.
+
+## Obtaining a token
+
+Send a `POST` request to `/api/users/auth` with your email address and password.
+
+### Endpoint
+
+```
+POST /api/users/auth
+```
+
+### Request body
+
+<ParamField body="email" type="string" required>
+  The email address associated with your Rakcha account.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  Your account password.
+</ParamField>
+
+### Response fields
+
+<ResponseField name="token" type="string" required>
+  A signed JWT to use as your bearer token in subsequent requests.
+</ResponseField>
+
+<ResponseField name="user" type="object" required>
+  The authenticated user object.
+  <Expandable title="user properties">
+    <ResponseField name="id" type="integer">
+      Unique numeric identifier for the user.
+    </ResponseField>
+    <ResponseField name="email" type="string">
+      The email address of the authenticated user.
+    </ResponseField>
+    <ResponseField name="role" type="string">
+      The user's role. One of `client`, `admin`, or `cinema_manager`.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Example request
+
+```bash
+curl --request POST \
+  --url https://rakcha.example.com/api/users/auth \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "email": "user@example.com",
+    "password": "your-password"
+  }'
+```
+
+### Example response
+
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjQyLCJlbWFpbCI6InVzZXJAZXhhbXBsZS5jb20iLCJyb2xlIjoiY2xpZW50IiwiaWF0IjoxNzExNTI4MDAwfQ.abc123",
+  "user": {
+    "id": 42,
+    "email": "user@example.com",
+    "role": "client"
+  }
+}
+```
+
+## Using the token
+
+Include the token in the `Authorization` header on every request that requires authentication:
+
+```bash
+curl --request GET \
+  --url https://rakcha.example.com/api/films \
+  --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+```
+
+<Note>
+  Tokens are time-limited. If your token expires, repeat the authentication request to obtain a new one.
+</Note>
+
+## 401 Unauthorized
+
+If the `Authorization` header is missing, malformed, or contains an expired token, the API returns `401 Unauthorized`:
+
+```json
+{
+  "message": "Invalid credentials."
+}
+```
+
+To resolve a `401`:
+
+- Confirm the `Authorization` header is present and formatted as `Bearer <token>`.
+- Check that the token has not expired — re-authenticate to obtain a fresh token.
+- Verify the email and password are correct for the target environment.

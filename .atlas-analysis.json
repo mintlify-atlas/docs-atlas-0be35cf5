@@ -1,0 +1,97 @@
+{
+  "projectType": "saas",
+  "projectName": "Rakcha",
+  "projectDescription": "An all-in-one entertainment management platform combining cinema operations, film & series catalogs, e-commerce, and user management across desktop (JavaFX), mobile (Flutter), and web (Symfony) applications.",
+  "theme": "almond",
+  "primaryColor": "#94cb04",
+  "lightColor": "#545454",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "architecture"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/cinema-management",
+              "features/film-catalog",
+              "features/ecommerce",
+              "features/user-management"
+            ]
+          },
+          {
+            "group": "Platform Guides",
+            "pages": [
+              "platforms/web",
+              "platforms/desktop",
+              "platforms/mobile"
+            ]
+          },
+          {
+            "group": "Configuration & Deployment",
+            "pages": [
+              "deployment/environment-setup",
+              "deployment/docker",
+              "deployment/ci-cd"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api/overview",
+              "api/authentication"
+            ]
+          },
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api/cinemas",
+              "api/films",
+              "api/series",
+              "api/products",
+              "api/users"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Multi-cinema operations with real-time seat availability and online reservations",
+    "Film & TV series catalog with IMDB and YouTube integration",
+    "E-commerce marketplace with Stripe and PayPal payment processing",
+    "Multi-provider OAuth (Google, Microsoft) with TOTP-based two-factor authentication",
+    "Cross-platform: JavaFX desktop, Flutter mobile, and Symfony web applications",
+    "Role-based access control (client, admin, cinema_manager)",
+    "Real-time notifications via WebSockets and push notifications",
+    "AI-powered content recommendations and sentiment analysis",
+    "Docker-ready deployment with CI/CD via GitHub Actions",
+    "OpenAPI-specified RESTful API shared across all platforms"
+  ],
+  "publicApiSurface": [
+    "GET /api/cinemas — List all cinemas",
+    "GET /api/films — List all films",
+    "GET /api/series — List all series",
+    "GET /api/products — List all products",
+    "POST /api/users/auth — Authenticate user (returns JWT token)",
+    "Cinema schema: id, name, address, status (open/closed/renovation)",
+    "Film schema: id, title, description, duration, category",
+    "Series schema: id, title, description, seasons",
+    "Product schema: id, name, price, category",
+    "User schema: id, email, role (client/admin/cinema_manager)"
+  ]
+}

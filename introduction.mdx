@@ -1,0 +1,66 @@
+---
+title: "Welcome to Rakcha"
+description: "The all-in-one entertainment management platform for cinema operations, film catalogs, and e-commerce."
+---
+
+Rakcha is a comprehensive entertainment management ecosystem that unifies cinema operations, film and series cataloging, online reservations, and e-commerce into a single platform. Whether you're managing a single cinema or an entire entertainment network, Rakcha provides the tools to run complex operations at scale.
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get Rakcha running on your platform in minutes
+  </Card>
+  <Card title="Architecture" icon="sitemap" href="/architecture">
+    Understand how the platform fits together
+  </Card>
+  <Card title="Cinema Management" icon="film" href="/features/cinema-management">
+    Manage cinemas, theaters, seating, and showtimes
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/overview">
+    Explore the full REST API for all integrations
+  </Card>
+</CardGroup>
+
+## What is Rakcha?
+
+Rakcha is a **multi-platform entertainment hub** designed for cinema owners, entertainment entrepreneurs, and platform operators. It combines three client applications — a JavaFX desktop app, a Flutter mobile app, and a Symfony web application — all powered by a shared RESTful backend and Firebase database.
+
+Think of it as Shopify + Ticketmaster + Netflix Admin in a single, unified system.
+
+## Key capabilities
+
+<CardGroup cols={2}>
+  <Card title="Cinema Operations" icon="ticket">
+    Multi-cinema management with seating charts, real-time seat availability, showtime scheduling, and online reservations
+  </Card>
+  <Card title="Film & Series Catalog" icon="clapperboard">
+    Film and TV series database with IMDB integration, YouTube trailers, ratings, reviews, and AI-powered recommendations
+  </Card>
+  <Card title="E-Commerce" icon="cart-shopping">
+    Full marketplace with inventory management, Stripe and PayPal payments, order tracking, and discount campaigns
+  </Card>
+  <Card title="User Management" icon="users">
+    Multi-provider OAuth, TOTP two-factor authentication, role-based access control, and user analytics
+  </Card>
+</CardGroup>
+
+## Platforms
+
+Rakcha runs natively on three platforms that share the same backend:
+
+| Platform | Technology | Best for |
+|----------|-----------|----------|
+| **Web** | Symfony 6.4, PHP 8.1+, Twig | Administrators and end users via browser |
+| **Desktop** | Java 21, JavaFX | Cinema operators who need a rich native UI |
+| **Mobile** | Flutter, Dart | End users on iOS and Android |
+
+## User roles
+
+Rakcha supports three built-in roles that control what users can see and do:
+
+- **`client`** — Browse films, make reservations, shop the marketplace
+- **`cinema_manager`** — Manage cinemas, theaters, scheduling, and reservations
+- **`admin`** — Full access to all features, users, and platform settings
+
+<Note>
+  Role assignments are managed in the user administration panel. New accounts default to the `client` role.
+</Note>

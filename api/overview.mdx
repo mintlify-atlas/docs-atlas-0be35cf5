@@ -1,0 +1,84 @@
+---
+title: "API Overview"
+description: "Introduction to the Rakcha REST API"
+---
+
+The Rakcha API is a REST API that gives you programmatic access to cinema listings, films, TV series, e-commerce products, and user authentication. All requests and responses use JSON.
+
+## Base URL
+
+```
+https://rakcha.example.com
+```
+
+All endpoints are prefixed with `/api`. There is currently one version of the API; no version segment appears in the URL.
+
+## Request format
+
+Send request bodies as JSON with the `Content-Type: application/json` header. Query parameters are not used for filtering on the current endpoints.
+
+## Response format
+
+All responses are JSON. Successful list endpoints return a JSON array. The authentication endpoint returns a JSON object.
+
+## Authentication
+
+Most endpoints require a valid JWT bearer token. Obtain a token by calling `POST /api/users/auth` with your email and password. Pass the token in the `Authorization` header on all subsequent requests:
+
+```
+Authorization: Bearer <token>
+```
+
+See [Authentication](/api/authentication) for full details.
+
+## HTTP status codes
+
+| Code | Meaning |
+|------|---------|
+| `200` | Request succeeded. |
+| `201` | Resource created. |
+| `400` | Bad request — malformed JSON or missing required fields. |
+| `401` | Unauthorized — missing or invalid bearer token. |
+| `403` | Forbidden — authenticated but insufficient permissions. |
+| `404` | Not found — the requested resource does not exist. |
+| `422` | Unprocessable entity — validation failed on the submitted data. |
+| `500` | Internal server error — unexpected server-side failure. |
+
+## OpenAPI specification
+
+A machine-readable OpenAPI 3.0 spec is available at:
+
+```
+shared/api-spec/openapi.yaml
+```
+
+## Quick example
+
+```bash
+curl --request GET \
+  --url https://rakcha.example.com/api/films \
+  --header 'Authorization: Bearer <token>'
+```
+
+## Available resources
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="key" href="/api/authentication">
+    Obtain a JWT token by authenticating with email and password.
+  </Card>
+  <Card title="Cinemas" icon="building" href="/api/cinemas">
+    Retrieve the list of registered cinemas and their statuses.
+  </Card>
+  <Card title="Films" icon="film" href="/api/films">
+    Browse the full film catalogue with titles, descriptions, and categories.
+  </Card>
+  <Card title="Series" icon="tv" href="/api/series">
+    Access TV series data including summaries and season counts.
+  </Card>
+  <Card title="Products" icon="shopping-bag" href="/api/products">
+    List e-commerce products available in the Rakcha store.
+  </Card>
+  <Card title="Users" icon="user" href="/api/users">
+    Authenticate users and retrieve account information.
+  </Card>
+</CardGroup>

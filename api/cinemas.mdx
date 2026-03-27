@@ -1,0 +1,67 @@
+---
+title: "Cinemas"
+description: "API endpoints for cinema data"
+---
+
+The cinemas endpoint returns all cinemas registered on the Rakcha platform, including their name, address, and operational status.
+
+## List all cinemas
+
+```
+GET /api/cinemas
+```
+
+Returns an array of all cinema objects. No query parameters are required.
+
+### Request
+
+No request body or query parameters are needed.
+
+```bash
+curl --request GET \
+  --url https://rakcha.example.com/api/cinemas \
+  --header 'Authorization: Bearer <token>'
+```
+
+### Response fields
+
+Returns a JSON array. Each element has the following fields:
+
+<ResponseField name="id" type="integer">
+  Unique numeric identifier for the cinema.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  The display name of the cinema.
+</ResponseField>
+
+<ResponseField name="address" type="string">
+  The physical address of the cinema.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  The current operational status of the cinema. One of:
+
+  - `open` — the cinema is operating normally.
+  - `closed` — the cinema is temporarily or permanently closed.
+  - `renovation` — the cinema is undergoing renovation.
+</ResponseField>
+
+### Example response
+
+```json
+[
+  {
+    "id": 1,
+    "name": "Cine Tunis",
+    "address": "Avenue Habib Bourguiba, Tunis",
+    "status": "open"
+  },
+  {
+    "id": 2,
+    "name": "Mega Cinema",
+    "address": "Centre Comercial, Sfax",
+    "status": "renovation"
+  }
+]
+```

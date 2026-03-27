@@ -1,0 +1,145 @@
+---
+title: "Cinema Management"
+description: "Manage cinemas, theaters, seating, showtimes, and reservations"
+keywords: ["cinema", "theater", "salle", "seance", "showtime", "reservation", "seats"]
+---
+
+Rakcha gives cinema managers full control over their venue operations — from registering a new cinema and configuring theaters to scheduling screenings and handling customer reservations.
+
+<CardGroup cols={2}>
+  <Card title="Cinema registration" icon="building">
+    Create and manage your cinema's profile, address, logo, and operational status.
+  </Card>
+  <Card title="Theater configuration" icon="layout-grid">
+    Define salles (screens) with specific seating capacities and individual seat records.
+  </Card>
+  <Card title="Showtime scheduling" icon="calendar">
+    Schedule screenings by linking a film, a salle, and a date/time slot.
+  </Card>
+  <Card title="Online reservations" icon="ticket">
+    Clients browse showtimes, select seats, and complete payment online.
+  </Card>
+</CardGroup>
+
+## Cinema lifecycle
+
+Every cinema in Rakcha goes through an approval workflow before going live.
+
+<Steps>
+  <Step title="Register your cinema">
+    Navigate to **Back Office → My Cinemas** and click **Add Cinema**. Fill in:
+
+    - **Name** — 2 to 50 characters
+    - **Address** — used for the map view that clients see
+    - **Logo** — JPEG or PNG, maximum 5 MB
+
+    On submission the cinema is saved with a **Pending** status and sent to the platform admin for review.
+  </Step>
+  <Step title="Await admin approval">
+    The platform admin reviews your submission. They will either:
+
+    - **Accept** — status changes to `Accepted` and the cinema becomes visible to clients
+    - **Reject** — the record is removed; you can resubmit with corrections
+
+    <Note>
+      You cannot add theaters or schedule showtimes until your cinema status is `Accepted`.
+    </Note>
+  </Step>
+  <Step title="Edit cinema details">
+    From the **My Cinemas** table, click the edit icon on any row to update the cinema's name, address, or logo. Changes take effect immediately after saving.
+  </Step>
+</Steps>
+
+## Theater (salle) management
+
+Each cinema can have multiple theaters. Theaters define the physical screens and seating available for screenings.
+
+### Creating a theater
+
+<Steps>
+  <Step title="Open the Salles panel">
+    From the **My Cinemas** table, click the **Salles** link next to the relevant cinema. This opens the theater list scoped to that venue.
+  </Step>
+  <Step title="Add a new salle">
+    Click **Add Salle** and provide:
+
+    - **Name / identifier** — e.g. "Screen 1"
+    - **Capacity (nb places)** — the total number of seats
+
+    When you save, Rakcha automatically generates one seat record per place, each initialised with status `vide` (empty). You do not need to create seats manually.
+  </Step>
+  <Step title="Edit or remove a theater">
+    Use the edit and delete controls on each row. Deleting a salle cascades to its associated seats, so ensure no upcoming screenings are tied to it first.
+  </Step>
+</Steps>
+
+<Warning>
+  Deleting a salle also removes all seat records for that theater. Screenings (séances) already scheduled in a deleted salle will become invalid.
+</Warning>
+
+## Showtime (séance) scheduling
+
+A séance is a single screening: one film, one salle, one date and time.
+
+<Steps>
+  <Step title="Open the Séances panel">
+    Navigate to **Back Office → Séances**. The table lists all scheduled screenings across your cinemas, together with the linked cinema, film, and salle.
+  </Step>
+  <Step title="Create a new séance">
+    Click **Add Séance** and select:
+
+    - **Film** — chosen from the film catalog
+    - **Salle** — one of your accepted cinema's theaters
+    - **Date and time** — the screening start
+
+    Save to publish the showtime. It becomes immediately bookable by clients.
+  </Step>
+  <Step title="Edit a séance">
+    Click the edit icon on an existing row to change the film, salle, or time. Updates are reflected in client-facing listings right away.
+  </Step>
+  <Step title="Cancel a séance">
+    Use the delete action to remove the screening. Existing reservations for that séance will need to be handled or refunded outside the platform before deletion.
+  </Step>
+</Steps>
+
+## Online reservation and seat selection
+
+Clients interact with the reservation flow from the public-facing cinema listing.
+
+<Steps>
+  <Step title="Browse cinemas and showtimes">
+    Clients visit the cinema list page (`/cinema/listecinema`) and navigate to a cinema's detail page. A map view is available so clients can confirm the venue location before booking.
+  </Step>
+  <Step title="Select a séance">
+    Clients pick a showtime. Available séances for that cinema and date are shown with the film title and start time.
+  </Step>
+  <Step title="Choose seats">
+    The seat picker shows the salle layout. Each seat displays its current status. Clients select from available (`vide`) seats up to the quantity they need.
+  </Step>
+  <Step title="Complete payment">
+    After seat selection, clients proceed to checkout. Tickets are linked to the user's account once payment is confirmed.
+  </Step>
+</Steps>
+
+## Reservation management
+
+Reservation records are stored as **tickets** in the system, associating a user with a specific séance.
+
+- **View reservations** — cinema managers can see which séances have been booked and how many seats remain.
+- **Seat status** — each seat transitions from `vide` (empty) to reserved once a booking is made.
+- **Cancellation** — clients can cancel through their account; the seat status reverts to `vide` and becomes available again.
+
+## Cinema analytics and reporting
+
+The admin panel surfaces an overview of all cinemas on the platform, including:
+
+- Pending cinemas awaiting approval
+- Accepted and active venues
+- Theater count and seat capacity per cinema
+- Scheduled séances and occupancy trends
+
+Individual cinema managers see only data scoped to their own venues.
+
+<Note>
+  Analytics are updated in real time as reservations are placed or cancelled. Use the cinema admin dashboard (`/cinema/listeCinemaAdmin`) for a platform-wide view.
+</Note>
